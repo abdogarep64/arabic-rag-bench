@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import isfinite
 from typing import Any
 
 
@@ -62,13 +63,11 @@ class BenchmarkCase:
 
         relevant_ids = id_set("relevant_ids")
         cited_ids = id_set("cited_ids")
-        if not relevant_ids.issubset(set(ids)):
-            raise ValueError(f"Case {case_id}: relevant_ids must refer to supplied documents")
         reference = data.get("reference_answer", "")
         if not isinstance(reference, str):
             raise ValueError(f"Case {case_id}: reference_answer must be a string")
         dialect = data.get("target_dialect", "msa")
-        if dialect not in {"msa", "egyptian", "gulf", "levantine"}:
+        if not isinstance(dialect, str) or dialect not in {"msa", "egyptian", "gulf", "levantine"}:
             raise ValueError(f"Case {case_id}: unsupported target_dialect")
         return cls(
             id=case_id, question=question, answer=answer, documents=docs,
@@ -93,7 +92,7 @@ class EvaluationConfig:
             raise ValueError("retrieval_k must be at least 1")
         if not 0 <= self.min_score <= 1:
             raise ValueError("min_score must be in [0, 1]")
-        if not self.weights or any(w < 0 for w in self.weights.values()):
+        if not self.weights or any(not isfinite(w) or w < 0 for w in self.weights.values()):
             raise ValueError("weights must be non-negative")
         if abs(sum(self.weights.values()) - 1) > 1e-9:
             raise ValueError("weights must sum to 1")

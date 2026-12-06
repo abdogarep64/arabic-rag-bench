@@ -20,6 +20,14 @@ class CLITests(unittest.TestCase):
                 self.assertEqual(main(["audit", str(path), "--format", "json"]), 0)
             self.assertEqual(json.loads(stdout.getvalue())["summary"]["total"], 1)
 
+    def test_cli_rejects_mismatched_cases(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a, b = Path(folder)/"a.jsonl", Path(folder)/"b.jsonl"
+            a.write_text(json.dumps({"id":"a", "question":"q", "answer":"a"}))
+            b.write_text(json.dumps({"id":"b", "question":"q", "answer":"a"}))
+            with redirect_stderr(StringIO()):
+                self.assertEqual(main(["compare", str(a), str(b)]), 2)
+
     def test_cli_bad_file(self):
         stderr = StringIO()
         with redirect_stderr(stderr):

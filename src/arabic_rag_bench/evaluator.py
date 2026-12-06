@@ -32,7 +32,8 @@ def evaluate_case(case: BenchmarkCase, config: EvaluationConfig | None = None) -
         warnings.append("Dialect requested but dialect consistency is not yet measured")
     if unknown:
         score = 0.0  # Invalid citations are a hard failure.
-    return EvaluationResult(case.id, score, score >= cfg.min_score, metrics, tuple(warnings))
+    complete = bool(case.relevant_ids and case.reference_answer.strip())
+    return EvaluationResult(case.id, score, complete and not unknown and score >= cfg.min_score, metrics, tuple(warnings))
 
 
 def read_cases(path: str | Path) -> Iterator[BenchmarkCase]:
@@ -50,4 +51,11 @@ def read_cases(path: str | Path) -> Iterator[BenchmarkCase]:
 
 def evaluate_dataset(cases: Iterable[BenchmarkCase], config: EvaluationConfig | None = None) -> list[EvaluationResult]:
     cfg = config or EvaluationConfig()
-    return [evaluate_case(case, cfg) for case in cases]
+    results = []
+    seen = set()
+    for case in cases:
+        if case.id in seen:
+            raise ValueError(f"Duplicate case ID: {case.id}")
+        seen.add(case.id)
+        results.append(evaluate_case(case, cfg))
+    return results

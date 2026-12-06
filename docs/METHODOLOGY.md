@@ -13,11 +13,11 @@ The default composite score is `0.30 * retrieval_recall + 0.25 * citation_precis
 
 ## Empty-data semantics
 
-When no relevant documents are supplied, retrieval recall and citation recall are reported as 1.0, with a warning. When no reference answer is provided, answer overlap is reported as 1.0, with a warning. A benchmark with zero rows has a `null` mean score, not a false 100% pass rate.
+When no relevant documents are supplied, retrieval recall and citation recall are reported as 1.0, with a warning. When no reference answer is provided, answer overlap is reported as 1.0, with a warning. Incomplete cases cannot pass the gate; the neutral values remain in the diagnostic score for compatibility. Relevant IDs are ground-truth labels and need not appear among retrieved documents. A benchmark with zero rows has a `null` mean score, not a false 100% pass rate.
 
 ## Regression testing
 
-Use `arabic-rag-bench compare baseline.jsonl candidate.jsonl --tolerance 0.01`. This compares means and exits 1 if candidate mean decreases by more than tolerance. The benchmark IDs need not match; teams should keep datasets aligned for a meaningful comparison. The tool does not infer statistical significance.
+Use `arabic-rag-bench compare baseline.jsonl candidate.jsonl --tolerance 0.01`. This compares means and exits 1 if candidate mean decreases by more than tolerance. Case IDs and reference labels must match; duplicate IDs are rejected. Audit also requires every individual case to pass, so a high average cannot hide a failed case. The tool does not infer statistical significance.
 
 ## Roadmap
 

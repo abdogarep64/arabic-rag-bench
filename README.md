@@ -24,7 +24,7 @@ Arabic RAG Bench evaluates *previously generated* answers and their retrieved so
 python -m pip install -e .
 ```
 
-> This project has not yet been published on PyPI. Do not assume `pip install arabic-rag-bench` will work from PyPI.
+For registry releases, see [PyPI](https://pypi.org/project/arabic-rag-bench/). The source tree may be ahead of the published version.
 
 ## Quickstart
 
@@ -57,7 +57,7 @@ print(evaluate_case(case).as_dict())
 
 Each JSONL line must be a JSON object containing `id`, `question`, `answer`, `documents` (ordered retrieval results, each with `id` and `text`), `relevant_ids`, and `cited_ids`. Optional: `reference_answer` and `target_dialect` (`msa`, `egyptian`, `gulf`, `levantine`).
 
-**Important:** `cited_ids` are structured references supplied by your RAG pipeline, not inferred from answer prose. If no reference answer or relevance labels exist, some metrics take neutral values and emit warnings. This does **not** prove answer quality.
+**Important:** `cited_ids` are structured references supplied by your RAG pipeline, not inferred from answer prose. If no reference answer or relevance labels exist, some metrics take neutral values and emit warnings. Incomplete cases cannot pass. Relevant IDs may refer to documents that were not retrieved, so retrieval misses can be measured. Audit exits nonzero if any case fails or the mean is below the threshold. Compare requires identical case IDs, questions, reference answers, relevance labels and dialect targets. This does **not** prove answer quality.
 
 ## Limitations and research ethics
 

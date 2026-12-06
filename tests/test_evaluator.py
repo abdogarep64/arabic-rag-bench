@@ -28,8 +28,26 @@ class EvaluationTests(unittest.TestCase):
         self.assertIn("Unknown citation IDs", result.warnings[0])
 
     def test_missing_relevant_id(self):
-        with self.assertRaisesRegex(ValueError, "relevant_ids"):
-            sample(relevant_ids=["not-in-documents"])
+        result = evaluate_case(sample(relevant_ids=["not-in-documents"]))
+        self.assertEqual(result.metrics["retrieval_recall"], 0)
+        self.assertFalse(result.passed)
+
+    def test_incomplete_case_cannot_pass(self):
+        self.assertFalse(evaluate_case(sample(reference_answer="")).passed)
+        self.assertFalse(evaluate_case(sample(relevant_ids=[])).passed)
+
+    def test_unknown_citation_at_zero_threshold(self):
+        self.assertFalse(evaluate_case(sample(cited_ids=["bad"]), EvaluationConfig(min_score=0)).passed)
+
+    def test_duplicate_case_ids(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate case ID"):
+            evaluate_dataset([sample(), sample()])
+
+    def test_nonfinite_weights(self):
+        weights = dict(EvaluationConfig().weights)
+        weights["answer_overlap"] = float("nan")
+        with self.assertRaises(ValueError):
+            EvaluationConfig(weights=weights)
 
     def test_duplicate_document_ids(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):

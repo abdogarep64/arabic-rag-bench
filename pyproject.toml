@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arabic-rag-bench"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reproducible, offline evaluation for Arabic retrieval-augmented generation systems"
 readme = "README.md"
 requires-python = ">=3.10"

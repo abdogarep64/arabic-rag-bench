@@ -38,9 +38,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(render_markdown(results))
             else:
                 print(json.dumps({"summary": summary, "cases": [r.as_dict() for r in results]}, ensure_ascii=False, indent=2))
-            return 0 if summary["mean_score"] is not None and summary["mean_score"] >= args.fail_under else 1
-        baseline = aggregate_results(evaluate_dataset(read_cases(args.baseline)))
-        candidate = aggregate_results(evaluate_dataset(read_cases(args.candidate)))
+            return 0 if summary["mean_score"] is not None and summary["mean_score"] >= args.fail_under and all(r.passed for r in results) else 1
+        baseline_cases = list(read_cases(args.baseline))
+        candidate_cases = list(read_cases(args.candidate))
+        def labels(cases):
+            return {c.id: (c.question, c.relevant_ids, c.reference_answer, c.target_dialect) for c in cases}
+        if labels(baseline_cases) != labels(candidate_cases):
+            raise ValueError("Baseline and candidate must have matching case IDs and reference labels")
+        baseline = aggregate_results(evaluate_dataset(baseline_cases))
+        candidate = aggregate_results(evaluate_dataset(candidate_cases))
         comparison = compare_summaries(baseline, candidate, args.tolerance)
         print(json.dumps(comparison, ensure_ascii=False, indent=2))
         return 1 if comparison["regression"] else 0
