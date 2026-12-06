@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arabic-rag-bench"
+version = "0.1.0"
+description = "Reproducible, offline evaluation for Arabic retrieval-augmented generation systems"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Abdelwahab Gharib"}]
+keywords = ["arabic", "rag", "evaluation", "retrieval", "citations", "benchmarking"]
+classifiers = ["Programming Language :: Python :: 3", "Natural Language :: Arabic", "Topic :: Scientific/Engineering :: Artificial Intelligence"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[project.scripts]
+arabic-rag-bench = "arabic_rag_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
